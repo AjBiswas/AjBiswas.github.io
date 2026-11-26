@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ajay Biswas builds apps for the web, Windows and Android: EliteMind, PixConvert, CoolWeather, IQ Adda and AI Books.">
+<meta property="og:title" content="Ajay Biswas">
+<meta property="og:description" content="I build apps for the web, Windows and Android.">
+<meta property="og:image" content="https://ajbiswas.github.io/assets/portrait.jpg">
+<meta name="theme-color" content="#120f1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120f1a'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='700' font-size='15' fill='%23f4f1f8' text-anchor='middle'%3EAB%3C/text%3E%3C/svg%3E">
+<title>Ajay Biswas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #120f1a; --ink: #f4f1f8; --muted: #c3bccf; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+  /* near-invisible scrollbar: thin, no track, faint thumb */
+  html { scrollbar-width: thin; scrollbar-color: rgb(244 241 248 / .18) transparent; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgb(244 241 248 / .18); border-radius: 4px; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero { position: relative; height: 420vh; }
+  .intro, .outro { position: fixed; left: 6vw; right: 6vw; pointer-events: none; }
+  /* invisible but laid out: the script paints this text (and a dark shade under it) into the
+     photo at exactly these positions, so it breaks into pixels with the photo */
+  .intro { bottom: 8vh; max-width: 34ch; opacity: 0; }
+  .intro h1 { font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: .95; font-weight: 700; letter-spacing: -.02em; }
+  .intro p { margin-top: 1rem; color: var(--muted); font-size: 1.1rem; }
+  .outro { top: 50%; transform: translateY(-50%); text-align: center; opacity: 0;
+    text-shadow: 0 2px 24px rgb(18 15 26 / .9), 0 0 4px rgb(18 15 26 / .8); }
+  /* soft dark pool behind the line so it reads over the flying particles */
+  .outro::before { content: ""; position: absolute; inset: -30% -10%; z-index: -1;
+    background: radial-gradient(closest-side, rgb(18 15 26 / .75), transparent); }
+  .outro h2 { font-size: clamp(2.2rem, 7vw, 7rem); line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+  .outro p { margin-top: 1.2rem; color: var(--muted); font-size: 1.15rem; }
+
+  /* ---------- portfolio below the hero ---------- */
+  :root { --surface: #1b1726; --line: #2c2540; --soft: #a79fb5; --accent: #e3a072; --wrap: min(1200px, 88vw); }
+  a { color: inherit; }
+  .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between;
+    align-items: center; padding: 1.1rem 6vw; background: rgb(18 15 26 / .82); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); transform: translateY(-100%); transition: transform .35s ease; }
+  .site-nav.on { transform: none; }
+  .site-nav .me { font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
+  .site-nav ul { display: flex; gap: 1.8rem; list-style: none; padding: 0; }
+  .site-nav ul a { text-decoration: none; color: var(--soft); }
+  .site-nav ul a:hover { color: var(--ink); }
+  main.portfolio { position: relative; background: var(--bg); }
+  .wrap { width: var(--wrap); margin: 0 auto; }
+  .portfolio section { padding: 8rem 0; }
+  .portfolio h2 { font-size: clamp(2.4rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -.035em; font-weight: 700; }
+  .lede { margin-top: 1.2rem; max-width: 46ch; color: var(--soft); font-size: 1.15rem; line-height: 1.55; }
+
+  .project { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center;
+    padding: 6rem 0; border-top: 1px solid var(--line); }
+  .project:first-of-type { margin-top: 4rem; }
+  .project.flip .visual { order: 2; }
+  .project h3 { font-size: clamp(2rem, 3.6vw, 3.2rem); letter-spacing: -.03em; line-height: 1; }
+  .project .what { margin-top: 1rem; color: var(--soft); font-size: 1.1rem; line-height: 1.55; max-width: 42ch; }
+  .runs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; padding: 0; list-style: none; }
+  .runs li { border: 1px solid var(--line); border-radius: 999px; padding: .3rem .85rem; font-size: .9rem; }
+  .stack { margin-top: 1rem; color: var(--soft); font-size: .95rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .btn { display: inline-block; padding: .75rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 700;
+    background: var(--ink); color: var(--bg); transition: transform .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--soft); }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* screenshot in a minimal browser frame showing its real address */
+  .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); display: block; text-decoration: none; }
+  .frame .bar { padding: .55rem .9rem; font-size: .8rem; color: var(--soft); border-bottom: 1px solid var(--line); }
+  .frame .shot { overflow: hidden; }
+  .frame img { display: block; width: 100%; height: auto; transition: transform .5s ease; }
+  a.frame:hover img { transform: scale(1.025); }
+
+  /* Work section: each block appears as it scrolls in and leaves the way it went out
+     (upwards past the top, or back down below the bottom) */
+  .reveal { opacity: 0; transform: translateY(48px);
+    transition: opacity .7s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+  .reveal[data-side="above"] { transform: translateY(-48px); }
+  .reveal.in { opacity: 1; transform: none; }
+  .project > .reveal + .reveal { transition-delay: .12s; }
+  .phones { display: flex; justify-content: center; gap: 1.2rem; }
+  .phones img { width: min(42%, 15rem); height: auto; border-radius: 26px; border: 6px solid #2a2438; transition: transform .5s ease; }
+  .phones img:last-child { margin-top: 3rem; }
+  .phones:hover img { transform: translateY(-4px); }
+
+  .local-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem 2rem; margin-top: 3rem; }
+  .local-sites h3 { margin-top: 1.2rem; font-size: 1.5rem; letter-spacing: -.02em; }
+  .local-sites p { margin-top: .4rem; color: var(--soft); }
+
+  .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 3.5rem;
+    background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .platforms > div { background: var(--bg); padding: 2rem; }
+  .platforms h3 { font-size: 1.6rem; letter-spacing: -.02em; }
+  .platforms .apps { margin-top: .5rem; color: var(--accent); }
+  .platforms ul { margin-top: 1.2rem; padding: 0; list-style: none; display: grid; gap: .45rem; color: var(--soft); }
+
+  .article { display: block; margin-top: 3rem; padding: 2.2rem; border: 1px solid var(--line); border-radius: 16px;
+    text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+  .article:hover { transform: translateY(-2px); border-color: var(--soft); }
+  .article span { color: var(--soft); font-size: .95rem; }
+  .article strong { display: block; margin-top: .6rem; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: -.02em; line-height: 1.15; max-width: 30ch; }
+
+  .beta { background: var(--surface); border-radius: 24px; padding: clamp(2rem, 5vw, 4rem); }
+  .beta ol { margin-top: 2rem; padding-left: 1.3rem; display: grid; gap: 1rem; font-size: 1.1rem; max-width: 60ch; }
+  .beta ol li::marker { color: var(--accent); font-weight: 700; }
+  .beta .note { margin-top: 1.6rem; color: var(--soft); }
+
+  .contact h2 { max-width: 14ch; }
+  .contact .links { margin-top: 2.5rem; }
+  footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+
+  @media (max-width: 900px) {
+    .project { grid-template-columns: 1fr; padding: 4rem 0; }
+    .project.flip .visual { order: 0; }
+    .local-sites, .platforms { grid-template-columns: 1fr; }
+    .portfolio section { padding: 5rem 0; }
+    .site-nav ul { gap: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn, .frame img, .article, .site-nav { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { height: 100vh; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<section class="hero" id="top">
+  <div class="intro" id="intro">
+    <h1>Ajay Biswas</h1>
+    <p>I build apps for the web, Windows and Android.</p>
+  </div>
+  <div class="outro" id="outro">
+    <h2>Every app starts as pieces.</h2>
+    <p>Scroll to see what I've put together.</p>
+  </div>
+</section>
+<nav class="site-nav" id="site-nav" aria-label="Main">
+  <a class="me" href="#top">Ajay Biswas</a>
+  <ul>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#writing">Writing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="portfolio">
+  <section id="work">
+    <div class="wrap">
+      <h2>What I've put together</h2>
+      <p class="lede">Apps people use on the web, on Windows and on Android, plus websites for local businesses. Each one shipped and is live or downloadable.</p>
+
+      <article class="project">
+        <div class="visual">
+          <a class="frame" href="https://elitemindconsultant.com" target="_blank" rel="noopener">
+            <div class="bar">elitemindconsultant.com</div>
+            <div class="shot"><img src="assets/shots/elitemind.jpg" alt="EliteMind home page: build your resume, talk to experts, AI resume score 92 out of 100" loading="lazy" width="1440" height="900"></div>
+          </a>
+        </div>
+        <div>
+          <h3>EliteMind</h3>
+          <p class="what">An AI resume builder. Pick from 50 templates, get help writing each section, and check your ATS score before you apply. Career experts are a call away.</p>
+          <ul class="runs" aria-label="Runs on"><li>Web</li><li>Android</li></ul>
+          <p class="stack">React, Vite, AI writing assistant, Android build in Google Play testing</p>
+          <div class="links">
+            <a class="btn" href="https://elitemindconsultant.com" target="_blank" rel="noopener">Visit EliteMind</a>
+            <a class="btn ghost" href="https://github.com/AjBiswas/elitemind-releases/releases/latest" target="_blank" rel="noopener">Download Android APK</a>
+            <a class="btn ghost" href="https://medium.com/@ajay.biswas/i-built-an-ai-resume-builder-that-checks-your-ats-score-before-recruiters-do-c8d7ca4d5dd3" target="_blank" rel="noopener">Read how I built it</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project flip">
+        <div class="visual">
+          <a class="frame" href="https://github.com/AjBiswas/pixconvert" target="_blank" rel="noopener">
+            <div class="bar">PixConvert for Windows</div>
+            <div class="shot"><img src="assets/shots/pixconvert.jpg" alt="PixConvert home screen: what are we converting today, a drop zone, a 100% local badge and popular tools" loading="lazy" width="1918" height="1135"></div>
+          </a>
+        </div>
+        <div>
+          <h3>PixConvert</h3>
+          <p class="what">More than 20 image and PDF tools that never upload your files. Resize, compress, merge, remove backgrounds, blur faces and upscale photos, all on your own device, even offline.</p>
+          <ul class="runs" aria-label="Runs on"><li>Web</li><li>Windows</li><li>Android</li></ul>
+          <p class="stack">React 19, Vite, Tailwind CSS, pdf-lib, pdf.js, on-device AI, Electron, Capacitor</p>
+          <div class="links">
+            <a class="btn" href="https://github.com/AjBiswas/pixconvert" target="_blank" rel="noopener">See the code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="visual">
+          <a class="frame" href="https://github.com/AjBiswas/CoolWeather/releases/latest" target="_blank" rel="noopener">
+            <div class="shot"><img src="assets/shots/coolweather.jpg" alt="Cool Weather App: a minimal weather app for a clearer tomorrow, with a 3D cloud, sun and temperatures" width="1008" height="430"></div>
+          </a>
+        </div>
+        <div>
+          <h3>CoolWeather</h3>
+          <p class="what">A 3D weather widget for the Windows desktop. It shows live air quality and India Meteorological Department data in an animated scene that matches the sky outside.</p>
+          <ul class="runs" aria-label="Runs on"><li>Windows</li></ul>
+          <p class="stack">Electron, React, TypeScript, Three.js</p>
+          <div class="links">
+            <a class="btn" href="https://github.com/AjBiswas/CoolWeather/releases/latest" target="_blank" rel="noopener">Download for Windows</a>
+            <a class="btn ghost" href="https://medium.com/@ajay.biswas/i-built-a-3d-weather-widget-for-windows-that-shows-live-aqi-and-imd-data-398005ca298f" target="_blank" rel="noopener">Read how I built it</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project flip">
+        <div class="visual">
+          <a class="phones" href="https://play.google.com/store/apps/details?id=com.ajay.dimaagdangal" target="_blank" rel="noopener">
+            <img src="assets/shots/iqadda-home.jpg" alt="IQ Adda home screen with the Top 1% Challenge" width="600" height="1067">
+            <img src="assets/shots/iqadda-play.jpg" alt="IQ Adda question 1 of 10: a maze puzzle worth 2,000 with a 25 second timer" width="600" height="1067">
+          </a>
+        </div>
+        <div>
+          <h3>IQ Adda</h3>
+          <p class="what">A brain-puzzle quiz show you play with friends, like a TV game show on your phone. 2 to 8 players race up a ladder of 89 kinds of puzzles, from the question 90% of people get right to the one only 1% crack.</p>
+          <ul class="runs" aria-label="Runs on"><li>Android</li><li>Tablets and Chromebooks</li></ul>
+          <p class="stack">JavaScript, Capacitor, Firebase rooms and sign-in, live multiplayer, text to speech</p>
+          <div class="links">
+            <a class="btn" href="https://play.google.com/store/apps/details?id=com.ajay.dimaagdangal" target="_blank" rel="noopener">Get it on Google Play</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="visual">
+          <a class="frame" href="https://ajbiswas.github.io/ai-books/" target="_blank" rel="noopener">
+            <div class="bar">ajbiswas.github.io/ai-books</div>
+            <div class="shot"><img src="assets/shots/ai-books.jpg" alt="AI Books home page listing three books: Becoming an AI Engineer, Building the Harness, Python from Zero to AI" loading="lazy" width="1440" height="900"></div>
+          </a>
+        </div>
+        <div>
+          <h3>AI Books</h3>
+          <p class="what">Three illustrated, animated books on building with AI, 91 chapters in English and Hinglish. The Python book runs every example right in your browser, and the whole set works offline from one file.</p>
+          <ul class="runs" aria-label="Runs on"><li>Web</li><li>Offline file</li></ul>
+          <p class="stack">HTML, CSS, JavaScript, Python, Pyodide, a local Ollama model for the labs</p>
+          <div class="links">
+            <a class="btn" href="https://ajbiswas.github.io/ai-books/" target="_blank" rel="noopener">Read the books</a>
+            <a class="btn ghost" href="https://github.com/AjBiswas/ai-books" target="_blank" rel="noopener">See the code</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="wrap">
+      <h2>Websites for local businesses</h2>
+      <p class="lede">Sites that make a small business look as good online as it does in person.</p>
+      <div class="local-sites">
+        <div>
+          <a class="frame" href="https://ajbiswas.github.io/ironforge-gym/" target="_blank" rel="noopener">
+            <div class="bar">ajbiswas.github.io/ironforge-gym</div>
+            <div class="shot"><img src="assets/shots/ironforge.jpg" alt="IronForge Gym home page: Forge your legacy" loading="lazy" width="1440" height="900"></div>
+          </a>
+          <h3>IronForge Gym</h3>
+          <p>A bold site for a premium gym, with programs, trainers, pricing and sign-up.</p>
+        </div>
+        <div>
+          <a class="frame" href="https://ajbiswas.github.io/carpenters-hub/" target="_blank" rel="noopener">
+            <div class="bar">ajbiswas.github.io/carpenters-hub</div>
+            <div class="shot"><img src="assets/shots/carpenters.jpg" alt="The Carpenter's Hub home page: thoughtfully crafted spaces, pull the cord to step inside" loading="lazy" width="1440" height="900"></div>
+          </a>
+          <h3>The Carpenter's Hub</h3>
+          <p>A warm site for a woodwork studio. Visitors pull a lamp cord to step inside.</p>
+        </div>
+        <div>
+          <a class="frame" href="https://polite-dusk-5ee68a.netlify.app/" target="_blank" rel="noopener">
+            <div class="bar">polite-dusk-5ee68a.netlify.app</div>
+            <div class="shot"><img src="assets/shots/komorebi.jpg" alt="Komorebi cafe home page: where petals meet pour-overs, with a sakura latte under cherry blossoms" loading="lazy" width="1440" height="900"></div>
+          </a>
+          <h3>Komorebi</h3>
+          <p>A cherry-blossom coffee house where guests browse the sakura menu and book a reading nook.</p>
+        </div>
+        <div>
+          <a class="frame" href="https://aura-salon-website-1234.netlify.app/" target="_blank" rel="noopener">
+            <div class="bar">aura-salon-website-1234.netlify.app</div>
+            <div class="shot"><img src="assets/shots/aura-salon.jpg" alt="Aura and Co. salon home page: live queue of 3 people, 11 minute wait, 4 stylists active" loading="lazy" width="1440" height="900"></div>
+          </a>
+          <h3>Aura &amp; Co.</h3>
+          <p>A salon site with a live waiting list, so customers see the queue and wait time before they walk in, then book a stylist.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platforms">
+    <div class="wrap">
+      <h2>Where my apps run</h2>
+      <p class="lede">I build once and ship to the places people already are.</p>
+      <div class="platforms">
+        <div>
+          <h3>Web</h3>
+          <p class="apps">EliteMind, PixConvert, AI Books</p>
+          <ul><li>React and Vite</li><li>TypeScript and JavaScript</li><li>Tailwind CSS</li><li>Three.js and WebGL</li><li>Python in the browser with Pyodide</li></ul>
+        </div>
+        <div>
+          <h3>Windows</h3>
+          <p class="apps">CoolWeather, PixConvert</p>
+          <ul><li>Electron desktop apps</li><li>Installers and portable builds</li><li>Live weather and air-quality APIs</li></ul>
+        </div>
+        <div>
+          <h3>Android</h3>
+          <p class="apps">EliteMind, IQ Adda, PixConvert</p>
+          <ul><li>Capacitor</li><li>Firebase sign-in and data</li><li>Google Play releases and testing</li><li>On-device AI</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing">
+    <div class="wrap">
+      <h2>Writing</h2>
+      <p class="lede">I write about what I build and teach what I learn.</p>
+      <a class="article" href="https://medium.com/@ajay.biswas/i-built-an-ai-resume-builder-that-checks-your-ats-score-before-recruiters-do-c8d7ca4d5dd3" target="_blank" rel="noopener">
+        <span>On Medium</span>
+        <strong>I Built an AI Resume Builder That Checks Your ATS Score Before Recruiters Do</strong>
+      </a>
+      <a class="article" href="https://medium.com/@ajay.biswas/i-built-a-3d-weather-widget-for-windows-that-shows-live-aqi-and-imd-data-398005ca298f" target="_blank" rel="noopener">
+        <span>On Medium</span>
+        <strong>I Built a 3D Weather Widget for Windows That Shows Live AQI and IMD Data</strong>
+      </a>
+      <a class="article" href="https://ajbiswas.github.io/ai-books/" target="_blank" rel="noopener">
+        <span>Free books</span>
+        <strong>Becoming an AI Engineer, Building the Harness, and Python from Zero to AI</strong>
+      </a>
+    </div>
+  </section>
+
+  <section id="beta">
+    <div class="wrap beta">
+      <h2>Help test EliteMind on Android</h2>
+      <p class="lede">The Android app is in closed testing on Google Play. It takes two minutes to join.</p>
+      <ol>
+        <li><a href="https://groups.google.com/g/elitemindconsultant" target="_blank" rel="noopener">Join the tester group</a> with your Google account.</li>
+        <li><a href="https://play.google.com/apps/testing/com.airesume.app" target="_blank" rel="noopener">Become a tester</a> on your Android phone, using the same account.</li>
+        <li>Install EliteMind from Google Play.</li>
+      </ol>
+      <p class="note">Please stay in the beta for at least 14 days. Google needs that before the app can launch publicly.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <h2>See what I'm building next</h2>
+      <p class="lede">Everything I make lands on GitHub first, and I write up the interesting parts on Medium.</p>
+      <div class="links">
+        <a class="btn" href="https://github.com/AjBiswas" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn ghost" href="https://medium.com/@ajay.biswas" target="_blank" rel="noopener">Medium</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">Ajay Biswas, 2026</div>
+  </footer>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const PHOTO = 'assets/portrait.jpg';  // swap this file to change the photo
+const TOUCH = matchMedia('(pointer: coarse)').matches;   // phones and tablets
+const GAP = TOUCH ? 3 : 2.5;          // CSS px between particles (lower = sharper, heavier)
+const FOCUS_Y = 0.15;                  // when cropping top/bottom, keep this much of the top (0 = top, .5 = centre)
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.z = 6;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const img = await new Promise((res, rej) => {
+  const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = PHOTO;
+});
+
+const uniforms = {
+  uP: { value: 0 }, uTime: { value: 0 }, uSize: { value: 2 },
+  uGrid: { value: new THREE.Vector2(1, 1) },
+  uTex: { value: null },
+};
+// When each grid cell breaks. Shared by the sharp photo and the particles so they agree
+// exactly: the photo hides a cell the moment its particle starts to move.
+const DELAY_GLSL = /* glsl */`
+  uniform vec2 uGrid;
+  float cellDelay(vec2 cell) {
+    float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+    return (cell.y / uGrid.y) * 0.45 + h * 0.2;   // top breaks first, with noise
+  }`;
+
+// Sharp full-resolution photo shown at rest; cells vanish from it as they break.
+const photoMat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: DELAY_GLSL + /* glsl */`
+    uniform sampler2D uTex; uniform float uP;
+    varying vec2 vUv;
+    void main() {
+      vec2 cell = floor(vec2(vUv.x, 1.0 - vUv.y) * uGrid);
+      if (uP > cellDelay(cell)) discard;
+      gl_FragColor = texture2D(uTex, vUv);
+    }`,
+});
+const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), photoMat);
+photo.renderOrder = 0;
+scene.add(photo);
+
+const mat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: DELAY_GLSL + /* glsl */`
+    attribute vec3 aColor; attribute vec3 aRand; attribute vec2 aCell;
+    uniform float uP, uTime, uSize;
+    varying vec3 vColor; varying float vAlpha; varying float vShow;
+    void main() {
+      float aDelay = cellDelay(aCell);
+      float t = smoothstep(aDelay, aDelay + 0.35, uP);
+      vec3 p = position;
+      vec3 dir = normalize(aRand * 2.0 - 1.0 + vec3(0.0, 0.35, 0.0));
+      p += dir * t * (1.5 + aRand.x * 3.5);
+      p.y += t * t * 1.4;
+      float a = t * (aRand.z - 0.5) * 2.5;
+      p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+      p.x += sin(uTime * 0.7 + aRand.y * 6.283) * 0.06 * t;
+      // keep particles well in front of the camera (z = 6): one flying close used to grow
+      // to hundreds of px wide, and thousands of those made phones and laptops crawl
+      p.z = min(p.z, 2.5);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = min(uSize * (1.0 + t * 1.6) * (6.0 / -mv.z), uSize * 4.5);
+      vColor = aColor;
+      vAlpha = 1.0 - t * 0.8;
+      // a resting particle stays hidden; the sharp photo shows that cell instead
+      vShow = uP > aDelay ? 1.0 : 0.0;
+    }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor; varying float vAlpha; varying float vShow;
+    void main() {
+      if (vShow < 0.5) discard;
+      // square while whole (no gaps), round once scattered
+      if (vAlpha < 0.97 && length(gl_PointCoord - 0.5) > 0.5) discard;
+      gl_FragColor = vec4(vColor, vAlpha);
+    }`,
+});
+const points = new THREE.Points(new THREE.BufferGeometry(), mat);
+points.renderOrder = 1;
+scene.add(points);
+
+// Rebuild the particle grid so the photo covers the whole screen, like CSS object-fit: cover.
+function build() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const visW = visH * camera.aspect;
+
+  const cols = Math.ceil(W / GAP), rows = Math.ceil(H / GAP);
+  const pr = renderer.getPixelRatio();
+  const full = compose(Math.round(W * pr), Math.round(H * pr));   // sharp, screen resolution
+
+  // sharp photo plane fills the view
+  photo.scale.set(visW, visH, 1);
+  if (uniforms.uTex.value) uniforms.uTex.value.dispose();
+  const tex = new THREE.CanvasTexture(full);
+  tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  uniforms.uTex.value = tex;
+  uniforms.uGrid.value.set(cols, rows);
+
+  // particle colours: the same composite, shrunk to one pixel per particle
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(full, 0, 0, cols, rows);
+  const data = ctx.getImageData(0, 0, cols, rows).data;
+
+  const n = cols * rows;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const rnd = new Float32Array(n * 3), cell = new Float32Array(n * 2);
+  for (let y = 0, k = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++) {
+    pos[k * 3] = ((x + 0.5) / cols - 0.5) * visW;
+    pos[k * 3 + 1] = (0.5 - (y + 0.5) / rows) * visH;
+    col[k * 3] = data[k * 4] / 255; col[k * 3 + 1] = data[k * 4 + 1] / 255; col[k * 3 + 2] = data[k * 4 + 2] / 255;
+    rnd[k * 3] = Math.random(); rnd[k * 3 + 1] = Math.random(); rnd[k * 3 + 2] = Math.random();
+    cell[k * 2] = x; cell[k * 2 + 1] = y;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 3));
+  geo.setAttribute('aCell', new THREE.BufferAttribute(cell, 2));
+  points.geometry.dispose(); points.geometry = geo;
+
+  uniforms.uSize.value = GAP * 1.15 * pr;
+}
+
+// Draws the photo to fill a cw x ch canvas, like CSS object-fit: cover, except on wide
+// screens (see below). Returns the canvas.
+function compose(cw, ch) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d');
+  const W = cw, H = ch, cols = cw, rows = ch;
+  const drawCover = () => {
+    const s = Math.max(W / img.width, H / img.height);         // cover scale
+    const sw = W / s, sh = H / s;                                // source crop size
+    const sx = (img.width - sw) / 2, sy = (img.height - sh) * FOCUS_Y;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+  };
+  const imgAspect = img.width / img.height;
+  if (W / H > imgAspect * 1.25) {
+    // Wide screen: cover would cut off most of the photo. Instead fill the screen with a
+    // blurred stretch of the photo, then place the whole photo (full height) on the right,
+    // its left edge faded so it melts into the blur. Leaves the left side for the name.
+    const ph = rows, pw = Math.round(rows * imgAspect);
+    const px = Math.round(Math.min(cols - pw, cols * 0.64 - pw / 2));
+    // backdrop from the photo's outer edge strips only (pure background, no person),
+    // left strip stretched over the left half, right strip over the right half
+    const strip = img.width * 0.12, mid = px + pw / 2;
+    ctx.filter = `blur(${Math.round(cols / 50)}px)`;
+    ctx.drawImage(img, 0, 0, strip, img.height, -20, -20, mid + 40, rows + 40);
+    ctx.drawImage(img, img.width - strip, 0, strip, img.height, mid - 20, -20, cols - mid + 40, rows + 40);
+    ctx.filter = 'none';
+    const t = document.createElement('canvas'); t.width = pw; t.height = ph;
+    const tc = t.getContext('2d');
+    tc.drawImage(img, 0, 0, pw, ph);
+    tc.globalCompositeOperation = 'destination-in';
+    const g = tc.createLinearGradient(0, 0, pw, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.28, 'rgba(0,0,0,1)');
+    g.addColorStop(px + pw < cols - 1 ? 0.9 : 1, 'rgba(0,0,0,1)');
+    g.addColorStop(1, px + pw < cols - 1 ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+    tc.fillStyle = g; tc.fillRect(0, 0, pw, ph);
+    ctx.drawImage(t, px, 0);
+  } else {
+    drawCover();
+  }
+  paintIntro(ctx, cw / innerWidth);
+  return c;
+}
+
+// Paints the dark lower-left shade and the intro text (name + line) into the photo, word by
+// word at the positions the hidden .intro element is laid out at, so they break into pixels.
+function paintIntro(ctx, scale) {
+  const W = innerWidth, H = innerHeight;
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  // same as CSS linear-gradient(15deg, ...): 15deg clockwise from "to top"
+  const a = 15 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  const len = Math.abs(W * dx) + Math.abs(H * dy);
+  const g = ctx.createLinearGradient(W / 2 - dx * len / 2, H / 2 - dy * len / 2,
+                                     W / 2 + dx * len / 2, H / 2 + dy * len / 2);
+  g.addColorStop(0, 'rgba(18,15,26,.85)');
+  g.addColorStop(0.35, 'rgba(18,15,26,.35)');
+  g.addColorStop(0.6, 'rgba(18,15,26,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  for (const el of document.querySelectorAll('#intro h1, #intro p')) {
+    const cs = getComputedStyle(el);
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    ctx.fillStyle = cs.color;
+    ctx.textBaseline = 'middle';
+    const node = el.firstChild, text = node.textContent, range = document.createRange();
+    for (const m of text.matchAll(/\S+/g)) {
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      const r = range.getBoundingClientRect();
+      ctx.fillText(m[0], r.left, r.top + r.height / 2);
+    }
+  }
+  ctx.restore();
+}
+// the intro text is painted onto a canvas, so the web font must be ready first
+await Promise.all([
+  document.fonts.load('700 100px "Bricolage Grotesque"'),
+  document.fonts.load('400 18px "Bricolage Grotesque"'),
+]).catch(() => {});
+build();
+// Rebuild on real size changes only. On phones the address bar hiding/showing while you
+// scroll changes the height a little; rebuilding then would make the photo jump mid-scroll.
+let resizeTimer, builtW = innerWidth, builtH = innerHeight;
+addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (innerWidth === builtW && Math.abs(innerHeight - builtH) < 160) return;
+    builtW = innerWidth; builtH = innerHeight;
+    build();
+    rendered = false;   // draw the rebuilt photo even while resting
+  }, 150);
+});
+
+const hero = document.getElementById('top');
+const siteNav = document.getElementById('site-nav');
+const intro = document.getElementById('intro');
+const outro = document.getElementById('outro');
+let target = 0, current = 0;
+function readScroll() {
+  const max = hero.offsetHeight - innerHeight;
+  target = reduced ? 0 : Math.min(1, Math.max(0, scrollY / max));
+}
+addEventListener('scroll', readScroll, { passive: true }); readScroll();
+
+if (!reduced) {
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      e.target.classList.toggle('in', e.isIntersecting);
+      if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? 'above' : 'below';
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  for (const el of document.querySelectorAll('#work h2, #work .lede, #work .project > div')) {
+    el.classList.add('reveal');
+    io.observe(el);
+  }
+}
+
+const clock = new THREE.Clock();
+let last = performance.now(), rendered = false;
+renderer.setAnimationLoop(() => {
+  // ease toward the scroll position by time, not by frame, so a slow phone still keeps up
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  current += (target - current) * (1 - Math.pow(0.92, dt * 60));
+  uniforms.uP.value = current;
+  uniforms.uTime.value = clock.getElapsedTime();
+  // the closing line fades in from 40% of the scroll, so the screen is never
+  // just noise; fully visible by 60%
+  outro.style.opacity = String(Math.min(1, Math.max(0, (current - 0.4) / 0.2)));
+  // hide only once the next section fully covers the screen (scrollY can be fractional)
+  const heroBottom = hero.getBoundingClientRect().bottom;
+  canvas.style.visibility = heroBottom <= 0 ? 'hidden' : 'visible';
+  // nav slides in once the portfolio starts covering the hero
+  siteNav.classList.toggle('on', heroBottom < innerHeight * 0.5);
+  // skip drawing while the hero is off screen, or resting untouched at the top (saves battery)
+  const resting = target === 0 && current < 0.0005 && rendered;
+  if (heroBottom > 0 && !resting) { renderer.render(scene, camera); rendered = true; }
+});
+</script>
+</body>
+</html>
