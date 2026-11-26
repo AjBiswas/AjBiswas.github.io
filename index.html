@@ -22,7 +22,9 @@
   ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgb(244 241 248 / .18); border-radius: 4px; }
-  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  /* sized to the LARGEST viewport (address bar hidden), pinned to the top: when a phone's
+     address bar slides in or out the photo is cropped a little at the bottom, never stretched */
+  #stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
   .hero { position: relative; height: 420vh; }
   .intro, .outro { position: fixed; left: 6vw; right: 6vw; pointer-events: none; }
   /* invisible but laid out: the script paints this text (and a dark shade under it) into the
@@ -473,7 +475,7 @@ scene.add(points);
 
 // Rebuild the particle grid so the photo covers the whole screen, like CSS object-fit: cover.
 function build() {
-  const W = innerWidth, H = innerHeight;
+  const W = canvas.clientWidth, H = canvas.clientHeight;   // CSS: full width x 100lvh
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
   const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -557,14 +559,14 @@ function compose(cw, ch) {
   } else {
     drawCover();
   }
-  paintIntro(ctx, cw / innerWidth);
+  paintIntro(ctx, cw / canvas.clientWidth);
   return c;
 }
 
 // Paints the dark lower-left shade and the intro text (name + line) into the photo, word by
 // word at the positions the hidden .intro element is laid out at, so they break into pixels.
 function paintIntro(ctx, scale) {
-  const W = innerWidth, H = innerHeight;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
   ctx.save();
   ctx.scale(scale, scale);
 
@@ -599,14 +601,14 @@ await Promise.all([
   document.fonts.load('400 18px "Bricolage Grotesque"'),
 ]).catch(() => {});
 build();
-// Rebuild on real size changes only. On phones the address bar hiding/showing while you
-// scroll changes the height a little; rebuilding then would make the photo jump mid-scroll.
-let resizeTimer, builtW = innerWidth, builtH = innerHeight;
+// Rebuild only when the canvas itself changes size (rotation, window resize). The canvas is
+// 100lvh, so a phone's address bar hiding/showing doesn't change it and nothing jumps.
+let resizeTimer, builtW = canvas.clientWidth, builtH = canvas.clientHeight;
 addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (innerWidth === builtW && Math.abs(innerHeight - builtH) < 160) return;
-    builtW = innerWidth; builtH = innerHeight;
+    if (canvas.clientWidth === builtW && canvas.clientHeight === builtH) return;
+    builtW = canvas.clientWidth; builtH = canvas.clientHeight;
     build();
     rendered = false;   // draw the rebuilt photo even while resting
   }, 150);
