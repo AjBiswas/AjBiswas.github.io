@@ -105,6 +105,17 @@
   .reveal[data-side="above"] { transform: translateY(-48px); }
   .reveal.in { opacity: 1; transform: none; }
   .project > .reveal + .reveal { transition-delay: .12s; }
+  /* Project details are written in by a pen, fast, each time they scroll in */
+  .writing { position: relative; }
+  #work { overflow-x: clip; }
+  .writing .w { white-space: nowrap; }
+  .writing .c { opacity: 0; transition: opacity .16s ease; }
+  .writing .c.on { opacity: 1; }
+  .writing .box { opacity: 0; transition: opacity .2s ease, transform .15s ease, background .15s ease; }
+  .writing .box.on { opacity: 1; }
+  .pen { position: absolute; left: 0; top: 0; width: 34px; height: 34px; pointer-events: none; opacity: 0;
+    transition: opacity .25s ease; z-index: 3; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)); }
+  .pen.on { opacity: 1; }
   .phones { display: flex; justify-content: center; gap: 1.2rem; }
   .phones img { width: min(42%, 15rem); height: auto; border-radius: 26px; border: 6px solid #2a2438; transition: transform .5s ease; }
   .phones img:last-child { margin-top: 3rem; }
@@ -656,9 +667,78 @@ if (!reduced) {
       if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? 'above' : 'below';
     }
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-  for (const el of document.querySelectorAll('#work h2, #work .lede, #work .project > div')) {
+  for (const el of document.querySelectorAll('#work h2, #work .lede, #work .project > .visual')) {
     el.classList.add('reveal');
     io.observe(el);
+  }
+
+  // Project details: split into letters and write them in behind a moving pen.
+  // Rubbed out again when the card leaves, so it writes afresh every time.
+  const PEN = '<svg viewBox="0 0 34 34" width="34" height="34" overflow="visible" aria-hidden="true"><g transform="rotate(35 17 17)">' +
+    '<rect x="13" y="-6" width="8" height="22" rx="3" fill="#e3a072"/>' +
+    '<rect x="13" y="12" width="8" height="4" fill="#f4f1f8"/>' +
+    '<path d="M13 16 h8 l-4 12 z" fill="#c3bccf"/><circle cx="17" cy="27.4" r="1.2" fill="#120f1a"/></g></svg>';
+  const writers = new Map();
+  function prepare(col) {
+    const chars = [], boxes = [];
+    const walker = document.createTreeWalker(col, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const box = node.parentElement.closest('.btn, .runs li');
+      if (box && !box.classList.contains('box')) { box.classList.add('box'); boxes.push([chars.length, box]); }
+      const frag = document.createDocumentFragment();
+      for (const part of node.nodeValue.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(part); continue; }
+        const w = document.createElement('span'); w.className = 'w';
+        for (const ch of part) {
+          const c = document.createElement('span'); c.className = 'c'; c.textContent = ch;
+          w.append(c); chars.push(c);
+        }
+        frag.append(w);
+      }
+      node.replaceWith(frag);
+    }
+    const pen = document.createElement('span'); pen.className = 'pen'; pen.innerHTML = PEN;
+    col.classList.add('writing'); col.append(pen);
+    return { col, chars, boxes, pen, shown: 0, raf: 0 };
+  }
+  function write(st) {
+    cancelAnimationFrame(st.raf); clearTimeout(st.tm);
+    const rate = Math.max(160, st.chars.length / 1.5);   // letters per second
+    const start = performance.now() - st.shown / rate * 1000;
+    st.pen.classList.add('on');
+    const step = now => {
+      const n = Math.min(st.chars.length, Math.floor((now - start) / 1000 * rate));
+      for (; st.shown < n; st.shown++) st.chars[st.shown].classList.add('on');
+      for (const [at, box] of st.boxes) if (at <= n) box.classList.add('on');
+      const tip = st.chars[Math.max(0, n - 1)].getBoundingClientRect();
+      const base = st.col.getBoundingClientRect();
+      const wob = Math.sin(now / 38) * 2;
+      st.pen.style.transform = `translate(${tip.right - base.left - 10}px, ${tip.bottom - base.top - 30 + wob}px)`;
+      if (n < st.chars.length) st.raf = requestAnimationFrame(step);
+      else { st.pen.classList.remove('on'); st.tm = setTimeout(() => { st.pen.style.transform = ''; }, 300); }
+    };
+    st.raf = requestAnimationFrame(step);
+  }
+  function rubOut(st) {
+    cancelAnimationFrame(st.raf); clearTimeout(st.tm);
+    st.pen.style.transform = '';
+    st.pen.classList.remove('on');
+    for (const c of st.chars) c.classList.remove('on');
+    for (const [, box] of st.boxes) box.classList.remove('on');
+    st.shown = 0;
+  }
+  const wio = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const st = writers.get(e.target);
+      if (e.isIntersecting) write(st); else rubOut(st);
+    }
+  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  for (const col of document.querySelectorAll('#work .project > div:not(.visual)')) {
+    writers.set(col, prepare(col));
+    wio.observe(col);
   }
 }
 
