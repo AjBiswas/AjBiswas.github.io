@@ -114,6 +114,20 @@
   .phones { display: flex; justify-content: center; gap: 1.2rem; }
   .phones img { width: min(42%, 15rem); height: auto; border-radius: 26px; border: 6px solid #2a2438; transition: transform .5s ease; }
   .phones img:last-child { margin-top: 3rem; }
+  /* Project pictures: an outline is drawn first, then the picture flickers on and fades in */
+  .visual { position: relative; }
+  .visual .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .visual .ol rect { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .visual.in .ol rect { animation: trace .8s ease both; }
+  .visual.in .ol { animation: ol-out .6s ease 2.2s both; }
+  @keyframes trace { to { stroke-dashoffset: 0; } }
+  @keyframes ol-out { to { opacity: 0; } }
+  .visual .lit { opacity: 0; }
+  .visual.in .lit { animation: flick 1.5s linear .85s both; }
+  @keyframes flick {
+    0% { opacity: 0; } 6% { opacity: .75; } 11% { opacity: 0; } 18% { opacity: .9; } 24% { opacity: .1; }
+    30% { opacity: .1; } 100% { opacity: 1; }
+  }
   .phones:hover img { transform: translateY(-4px); }
 
   .local-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem 2rem; margin-top: 3rem; }
@@ -662,7 +676,34 @@ if (!reduced) {
       if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? 'above' : 'below';
     }
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-  for (const el of document.querySelectorAll('#work h2, #work .lede, #work .project > .visual')) {
+  // Pictures: trace each picture's outline, then let it flicker on (CSS does the timing)
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function outline(vis) {
+    vis.querySelector('.ol')?.remove();
+    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'ol'); svg.setAttribute('aria-hidden', 'true');
+    const base = vis.getBoundingClientRect();
+    for (const el of vis.querySelectorAll('.lit')) {
+      const r = el.getBoundingClientRect(), rect = document.createElementNS(SVGNS, 'rect');
+      const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      rect.setAttribute('x', r.left - base.left + .75); rect.setAttribute('y', r.top - base.top + .75);
+      rect.setAttribute('width', Math.max(0, r.width - 1.5)); rect.setAttribute('height', Math.max(0, r.height - 1.5));
+      rect.setAttribute('rx', rad); rect.setAttribute('pathLength', '1');
+      svg.append(rect);
+    }
+    vis.append(svg);
+  }
+  const vio = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) { outline(e.target); e.target.getBoundingClientRect(); requestAnimationFrame(() => e.target.classList.add('in')); }
+      else e.target.classList.remove('in');
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  for (const vis of document.querySelectorAll('#work .project > .visual')) {
+    for (const el of vis.querySelectorAll('.frame, .phones img')) el.classList.add('lit');
+    vio.observe(vis);
+  }
+
+  for (const el of document.querySelectorAll('#work h2, #work .lede')) {
     el.classList.add('reveal');
     io.observe(el);
   }
