@@ -32,6 +32,22 @@
   .intro { bottom: 8vh; max-width: 34ch; opacity: 0; }
   .intro h1 { font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: .95; font-weight: 700; letter-spacing: -.02em; }
   .intro p { margin-top: 1rem; color: var(--muted); font-size: 1.1rem; }
+  /* tells people the page scrolls; fades out as soon as they start */
+  .intro { bottom: calc(8vh + 3.4rem); }   /* room for the hint under the line */
+  .scroll-hint { position: fixed; left: 6vw; bottom: 8vh; display: flex; align-items: center; gap: .7rem;
+    color: var(--ink); font-size: 1rem; pointer-events: none; z-index: 2;
+    text-shadow: 0 1px 12px rgb(18 15 26 / .8); animation: hint-in .8s ease 1.2s both; }
+  .scroll-hint .track { width: 22px; height: 36px; border: 2px solid currentColor; border-radius: 12px;
+    display: flex; justify-content: center; padding-top: 6px; }
+  .scroll-hint .track i { width: 3px; height: 8px; border-radius: 2px; background: currentColor;
+    animation: hint-wheel 1.6s ease-in-out infinite; }
+  @keyframes hint-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes hint-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+  @media (max-width: 700px) {
+    .intro { bottom: calc(4vh + 3.2rem); }
+    .scroll-hint { bottom: 4vh; font-size: .95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }
   .outro { top: 50%; transform: translateY(-50%); text-align: center; opacity: 0;
     text-shadow: 0 2px 24px rgb(18 15 26 / .9), 0 0 4px rgb(18 15 26 / .8); }
   /* soft dark pool behind the line so it reads over the flying particles */
@@ -141,6 +157,10 @@
   <div class="intro" id="intro">
     <h1>Ajay Biswas</h1>
     <p>I build apps for the web, Windows and Android.</p>
+  </div>
+  <div class="scroll-hint" id="scroll-hint">
+    <span class="track" aria-hidden="true"><i></i></span>
+    Scroll to see my work
   </div>
   <div class="outro" id="outro">
     <h2>Every app starts as pieces.</h2>
@@ -617,6 +637,7 @@ addEventListener('resize', () => {
 const hero = document.getElementById('top');
 const siteNav = document.getElementById('site-nav');
 const intro = document.getElementById('intro');
+const scrollHint = document.getElementById('scroll-hint');
 const outro = document.getElementById('outro');
 let target = 0, current = 0;
 function readScroll() {
@@ -649,6 +670,7 @@ renderer.setAnimationLoop(() => {
   // the closing line fades in from 40% of the scroll, so the screen is never
   // just noise; fully visible by 60%
   outro.style.opacity = String(Math.min(1, Math.max(0, (current - 0.4) / 0.2)));
+  scrollHint.style.opacity = String(Math.max(0, 1 - current * 14));   // gone once scrolling starts
   // hide only once the next section fully covers the screen (scrollY can be fractional)
   const heroBottom = hero.getBoundingClientRect().bottom;
   canvas.style.visibility = heroBottom <= 0 ? 'hidden' : 'visible';
