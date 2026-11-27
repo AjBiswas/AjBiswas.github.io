@@ -133,6 +133,28 @@
   .local-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem 2rem; margin-top: 3rem; }
   .local-sites h3 { margin-top: 1.2rem; font-size: 1.5rem; letter-spacing: -.02em; }
   .local-sites p { margin-top: .4rem; color: var(--soft); }
+  /* Each site scrolls through its own full page while the card is on screen (hover pauses it),
+     and the card glows in that business's own colour */
+  .local-sites .kind { margin-top: 1.2rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .local-sites .kind + h3 { margin-top: .3rem; }
+  .local-sites .frame { transition: border-color .35s ease, box-shadow .35s ease; }
+  .local-sites .frame:hover { border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand), 0 24px 70px -18px color-mix(in srgb, var(--brand) 65%, transparent); }
+  .local-sites .frame:hover .bar { color: var(--brand); }
+  .local-sites .shot.long { aspect-ratio: 16 / 10; container-type: size; }
+  .local-sites .shot.long img { height: auto; transform: none; transition: none; will-change: transform; }
+  .local-sites .on-screen .shot.long img { animation: page-scroll var(--dur, 18s) ease-in-out infinite; }
+  .local-sites a.frame:hover .shot.long img { animation-play-state: paused; }
+  @keyframes page-scroll {
+    0%, 8% { transform: translateY(0); }
+    46%, 54% { transform: translateY(calc(-100% + 100cqh)); }
+    92%, 100% { transform: translateY(0); }
+  }
+  @media (hover: none) {
+    .local-sites .on-screen .frame { border-color: var(--brand);
+      box-shadow: 0 20px 60px -22px color-mix(in srgb, var(--brand) 60%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .local-sites .on-screen .shot.long img { animation: none; } }
 
   .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 3.5rem;
     background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
@@ -305,35 +327,39 @@
       <h2>Websites for local businesses</h2>
       <p class="lede">Sites that make a small business look as good online as it does in person.</p>
       <div class="local-sites">
-        <div>
+        <div class="site" style="--brand: #ff5a1f; --dur: 22s">
           <a class="frame" href="https://ajbiswas.github.io/ironforge-gym/" target="_blank" rel="noopener">
             <div class="bar">ajbiswas.github.io/ironforge-gym</div>
-            <div class="shot"><img src="assets/shots/ironforge.jpg" alt="IronForge Gym home page: Forge your legacy" loading="lazy" width="1440" height="900"></div>
+            <div class="shot long"><img src="assets/shots/ironforge-full.jpg" alt="IronForge Gym home page: Forge your legacy" loading="lazy" width="720" height="5144"></div>
           </a>
+          <p class="kind">Gym</p>
           <h3>IronForge Gym</h3>
           <p>A bold site for a premium gym, with programs, trainers, pricing and sign-up.</p>
         </div>
-        <div>
+        <div class="site" style="--brand: #c98b4f">
           <a class="frame" href="https://ajbiswas.github.io/carpenters-hub/" target="_blank" rel="noopener">
             <div class="bar">ajbiswas.github.io/carpenters-hub</div>
             <div class="shot"><img src="assets/shots/carpenters.jpg" alt="The Carpenter's Hub home page: thoughtfully crafted spaces, pull the cord to step inside" loading="lazy" width="1440" height="900"></div>
           </a>
+          <p class="kind">Woodwork studio</p>
           <h3>The Carpenter's Hub</h3>
           <p>A warm site for a woodwork studio. Visitors pull a lamp cord to step inside.</p>
         </div>
-        <div>
+        <div class="site" style="--brand: #e58aa8; --dur: 20s">
           <a class="frame" href="https://polite-dusk-5ee68a.netlify.app/" target="_blank" rel="noopener">
             <div class="bar">polite-dusk-5ee68a.netlify.app</div>
-            <div class="shot"><img src="assets/shots/komorebi.jpg" alt="Komorebi cafe home page: where petals meet pour-overs, with a sakura latte under cherry blossoms" loading="lazy" width="1440" height="900"></div>
+            <div class="shot long"><img src="assets/shots/komorebi-full.jpg" alt="Komorebi cafe home page: where petals meet pour-overs, with a sakura latte under cherry blossoms" loading="lazy" width="720" height="4021"></div>
           </a>
+          <p class="kind">Coffee house</p>
           <h3>Komorebi</h3>
           <p>A cherry-blossom coffee house where guests browse the sakura menu and book a reading nook.</p>
         </div>
-        <div>
+        <div class="site" style="--brand: #c9a46c; --dur: 14s">
           <a class="frame" href="https://aura-salon-website-1234.netlify.app/" target="_blank" rel="noopener">
             <div class="bar">aura-salon-website-1234.netlify.app</div>
-            <div class="shot"><img src="assets/shots/aura-salon.jpg" alt="Aura and Co. salon home page: live queue of 3 people, 11 minute wait, 4 stylists active" loading="lazy" width="1440" height="900"></div>
+            <div class="shot long"><img src="assets/shots/aura-salon-full.jpg" alt="Aura and Co. salon home page: live queue of 3 people, 11 minute wait, 4 stylists active" loading="lazy" width="720" height="2458"></div>
           </a>
+          <p class="kind">Salon</p>
           <h3>Aura &amp; Co.</h3>
           <p>A salon site with a live waiting list, so customers see the queue and wait time before they walk in, then book a stylist.</p>
         </div>
@@ -676,6 +702,12 @@ if (!reduced) {
       if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? 'above' : 'below';
     }
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  // Local sites: only scroll a site's page while its card is on screen
+  const sio = new IntersectionObserver(entries => {
+    for (const e of entries) e.target.classList.toggle('on-screen', e.isIntersecting);
+  }, { threshold: 0.3 });
+  for (const site of document.querySelectorAll('.local-sites .site')) sio.observe(site);
+
   // Pictures: trace each picture's outline, then let it flicker on (CSS does the timing)
   const SVGNS = 'http://www.w3.org/2000/svg';
   function outline(vis) {
